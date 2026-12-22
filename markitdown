@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# markitdown wrapper to run on docker
+# Copyright 2026 (c) Koichi OKADA. All right reserved.
+# This script is distributed under the MIT license.
+
+read SCRIPT_REALDIR < <(realpath "$0" | xargs dirname)
+
+nfiles=0
+files=()
+args=()
+while (( 0 < $# )); do
+  case "$1" in
+  -o|--output)
+    # maybe --OPTION	FILE
+    files+=( "$2" )
+    args+=( "$1" "${#files[@]}" )
+    shift 2
+    ;;
+  -x|--extension|-m|--mime-type|-c|--charset|-e|--endpoint|--cu-endpoint|--cu-analyzer|--cu-file-types|--docintel-model-id|--docintel-query-fields|--docintel-features)
+    # maybe --OPTION PARAM
+    args+=( "$1" "$2" )
+    shift 2
+    ;;
+  -*)
+    # maybe --OPTION
+    args+=( "$1" )
+    shift
+    ;;
+  *)
+    # maybe FILE
+    files+=( "$1" )
+    args+=( "${#files[@]}" )
+    shift
+    ;;
+  esac
+done
+set -- "${args[@]}"
+
+volumes=()
+for i in $(seq "${#files[@]}"); do
+  FILE_REALPATH="$(realpath "${files[i-1]}")"
+  [ ! -e "$FILE_REALPATH" ] && touch "$FILE_REALPATH"
+  volumes+=( -v "$FILE_REALPATH":/app/"$i" )
+done
+
+docker compose -f "$SCRIPT_REALDIR/compose.yaml" run --rm -u"$UID:$GROUPS" "${volumes[@]}" "${0##*/}" "$@"

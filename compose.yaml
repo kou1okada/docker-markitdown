@@ -1,0 +1,7 @@
+# compose.yaml - docker compose configuration for markitdown on docker
+# Copyright 2026 (c) Koichi OKADA. All right reserved.
+# This script is distributed under the MIT license.
+
+services:
+  markitdown:
+    build: packages/markitdown

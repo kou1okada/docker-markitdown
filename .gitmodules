@@ -1,0 +1,3 @@
+[submodule "packages/markitdown"]
+	path = packages/markitdown
+	url = https://github.com/microsoft/markitdown
